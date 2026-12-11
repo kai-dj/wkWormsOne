@@ -736,19 +736,54 @@ static bool buildFromWorms1(const std::string &dir) {
     logf("worms1: graphics from %s (WORMS + CROSS + COLTAB1, checksums ok)\n", dir.c_str());
     return true;
 }
+// A Worms 1 folder as the user sees it is not always the folder with DATA\MARS: the Steam edition (app 70640) ships
+// a DOSBox wrapper with the CD files in WormsCD\ and an installed copy in DriveC\WORMS\ (both identical to the CD).
+static bool buildFromAny(const std::string &dir) {
+    std::string d = dir;
+    if (!d.empty() && d.back() != '\\' && d.back() != '/') d += '\\';
+    for (const char *sub : { "", "WormsCD\\", "DriveC\\WORMS\\" })
+        if (buildFromWorms1(d + sub)) return true;
+    return false;
+}
+// Steam libraries: the Steam folder from the registry, plus every "path" line in steamapps\libraryfolders.vdf.
+// The vdf is plain text, paths are written with doubled backslashes ("D:\\SteamLibrary").
+static void steamLibraries(std::vector<std::string> &out) {
+    char buf[MAX_PATH]; DWORD n = sizeof buf;
+    if (RegGetValueA(HKEY_CURRENT_USER, "Software\\Valve\\Steam", "SteamPath", RRF_RT_REG_SZ, nullptr, buf, &n) != ERROR_SUCCESS)
+        return;
+    std::string steam = buf;
+    std::replace(steam.begin(), steam.end(), '/', '\\');
+    out.push_back(steam);
+    std::vector<BYTE> vdf;
+    if (!readFile(steam + "\\steamapps\\libraryfolders.vdf", vdf)) return;
+    std::string s(vdf.begin(), vdf.end());
+    for (size_t p = 0; (p = s.find("\"path\"", p)) != std::string::npos; ) {
+        size_t a = s.find('"', p + 6), b = a == std::string::npos ? a : s.find('"', a + 1);
+        if (b == std::string::npos) break;
+        std::string lib;
+        for (size_t i = a + 1; i < b; i++) { lib += s[i]; if (s[i] == '\\' && i + 1 < b && s[i + 1] == '\\') i++; }
+        out.push_back(lib);
+        p = b + 1;
+    }
+}
 static bool findWorms1() {
     if (!g_w1Dir.empty()) {
-        if (buildFromWorms1(g_w1Dir)) return true;
+        if (buildFromAny(g_w1Dir)) return true;
         logf("worms1: no Worms 1 graphics in Worms1Dir=%s (needs DATA\\MARS\\WORMS)\n", g_w1Dir.c_str());
         return false;
     }
+    std::vector<std::string> libs;
+    steamLibraries(libs);
+    for (const std::string &l : libs)
+        if (buildFromAny(l + "\\steamapps\\common\\Worms")) return true;
     static const char *guess[] = {                    // Worms United (GOG), Worms (Steam) and next to W:A
         "C:\\GOG Games\\Worms United", "D:\\GOG Games\\Worms United", "C:\\GOG Games\\Worms", "D:\\GOG Games\\Worms",
         "C:\\Program Files (x86)\\GOG Galaxy\\Games\\Worms United", "C:\\Program Files (x86)\\GOG.com\\Worms United",
         "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Worms", "C:\\Program Files\\Steam\\steamapps\\common\\Worms",
         "D:\\SteamLibrary\\steamapps\\common\\Worms", "..\\Worms United", "..\\Worms", "Worms1" };
-    for (const char *g : guess) if (buildFromWorms1(g)) return true;
+    for (const char *g : guess) if (buildFromAny(g)) return true;
     logf("worms1: Worms 1 not found – set [Worms] Worms1Dir= to your Worms 1 / Worms United folder (the one with DATA\\MARS)\n");
+    logf("worms1: legal sources: \"Worms\" on Steam (app 70640) or \"Worms United\" on GOG – often a euro or two on sale\n");
     return false;
 }
 static bool finishSheet();

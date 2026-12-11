@@ -11,8 +11,8 @@ whole blocks, while W:A keeps doing all the game logic underneath.
 
 **Nothing from Team17 is in this repository or in the release.** At game start the module reads the
 graphics (`DATA\MARS\WORMS`, `CROSS`, `FONT2`, `DATA\WATER` …) from **your own** Worms 1 / Worms United
-installation, for example the GOG version of *Worms United*. `worms1-map.txt` only holds rectangle
-coordinates into those files.
+installation, for example *Worms* on Steam or *Worms United* on GOG (both often a euro or two on sale).
+`worms1-map.txt` only holds rectangle coordinates into those files.
 
 ## Install
 
@@ -20,7 +20,7 @@ coordinates into those files.
 2. Unzip the release into the W:A folder: `wkWormsOne.dll`, `wkWormsOne.ini` and the folder `wkWormsOne\`
    (with `worms1-map.txt`).
 3. If Worms 1 is not found automatically, set `Worms1Dir=` in `wkWormsOne.ini` to your Worms 1 /
-   Worms United folder (the one that contains `DATA\MARS`).
+   Worms United folder (the one that contains `DATA\MARS`; for Steam the `Worms` folder itself is fine).
 4. Start a game. `wkWormsOne.log` says what was found and hooked.
 
 Turn it off with `Enabled=0` in the ini.

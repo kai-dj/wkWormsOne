@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1-alpha (2026-12-11)
+
+- Fix: the Steam edition of *Worms* was not found – its files sit one level deeper (`WormsCD\`,
+  `DriveC\WORMS\`). Both are now tried, also below `Worms1Dir=`.
+- Steam libraries are read from the registry and `libraryfolders.vdf` (other drives included).
+- If nothing is found, the log names where to get Worms 1 legally.
+
 ## 0.1.0-alpha (2026-12-11)
 
 First public alpha – a just-for-fun learning module.
