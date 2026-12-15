@@ -1,5 +1,10 @@
 # wkWormsOne
 
+> **Superseded by [wkBallisticHistory](https://github.com/kai-dj/wkBallisticHistory)** (since 2026-12-11).
+> This look lives on there as `worms1` – your own Worms 1 (BYO) works there the same way, plus a chimp-mode look-alike for everyone without Worms 1 – next to the other artillery-history looks, and it gets the
+> fixes this module won't (e.g. here the fairness announcement in the game chat can stay silent).
+> Please use wkBallisticHistory instead and remove wkWormsOne.dll. This repository stays as an archive, without updates.
+
 A just-for-fun WormKit module for **Worms Armageddon 3.8.1**: it draws the game in the look of
 **Worms 1** (DOS, 1995). Blocky Worms 1 worms, weapons, rope, labels, font and water, scaled up in
 whole blocks, while W:A keeps doing all the game logic underneath.
